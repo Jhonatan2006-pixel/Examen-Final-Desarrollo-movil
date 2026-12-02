@@ -2,6 +2,12 @@
   --background: #fff;
   --color: var(--ion-text-color);
   padding-bottom: 6px;
+
+  ion-segment-button {
+    text-transform: none;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+  }
 }
 
 ion-content {
