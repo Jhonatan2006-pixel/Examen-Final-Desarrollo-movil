@@ -1,22 +1,104 @@
+ion-item ion-icon[slot='start'] {
+  margin-inline-end: 14px;
+}
+
+/* ---------- Estado: opciones grandes ---------- */
+.opciones-estado {
+  display: grid;
+  gap: 10px;
+  padding: 6px 14px 12px;
+}
+
+.opcion {
+  --border-radius: 14px;
+  --background: #f5f8f7;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  transition: border-color 0.2s, background 0.2s;
+
+  .opcion-texto {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    ion-icon {
+      font-size: 30px;
+    }
+
+    strong {
+      display: block;
+      font-size: 0.98rem;
+    }
+
+    small {
+      color: var(--ion-color-medium);
+      font-size: 0.75rem;
+    }
+  }
+
+  &.conforme ion-icon {
+    color: var(--ion-color-success);
+  }
+
+  &.no-conforme ion-icon {
+    color: var(--ion-color-danger);
+  }
+
+  &.conforme.seleccionada {
+    --background: rgba(var(--ion-color-success-rgb), 0.08);
+    border-color: var(--ion-color-success);
+  }
+
+  &.no-conforme.seleccionada {
+    --background: rgba(var(--ion-color-danger-rgb), 0.07);
+    border-color: var(--ion-color-danger);
+  }
+}
+
+/* ---------- Fotografías ---------- */
+.seccion-titulo .contador-fotos {
+  margin-left: auto;
+  background: rgba(var(--ion-color-danger-rgb), 0.12);
+  color: var(--ion-color-danger);
+  border-radius: 10px;
+  padding: 2px 9px;
+  letter-spacing: 0;
+
+  &.completo {
+    background: rgba(var(--ion-color-success-rgb), 0.14);
+    color: var(--ion-color-success-shade);
+  }
+}
+
 .nota-fotos {
-  display: block;
-  padding: 0 16px 8px;
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 10px;
+  font-size: 0.82rem;
+
+  &.critica {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
 }
 
 .previews {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  padding: 0 16px;
+  padding: 0 14px 16px;
 }
 
 .preview {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--ion-color-light);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 
   img {
     width: 100%;
@@ -33,6 +115,7 @@
     border-radius: 10px;
     padding: 0 7px;
     font-size: 0.75rem;
+    font-weight: 700;
   }
 
   .acciones {
@@ -44,22 +127,53 @@
     ion-button {
       --padding-start: 6px;
       --padding-end: 6px;
+      --border-radius: 10px;
       margin: 2px;
+      height: 30px;
     }
   }
 }
 
 .agregar {
-  border: 2px dashed var(--ion-color-primary);
+  border: 2px dashed rgba(var(--ion-color-primary-rgb), 0.6);
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  box-shadow: none;
   color: var(--ion-color-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   font-size: 0.8rem;
+  font-weight: 700;
 
-  ion-icon {
-    font-size: 32px;
+  .circulo {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--degradado-primario);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
   }
+}
+
+.espacio-final {
+  height: 24px;
+}
+
+/* ---------- Pie con botón Guardar ---------- */
+.pie-guardar .contenedor-guardar {
+  background: #ffffff;
+  padding: 10px 14px calc(10px + var(--ion-safe-area-bottom, 0px));
+  box-shadow: 0 -6px 18px rgba(19, 78, 74, 0.1);
+}
+
+.boton-guardar {
+  --background: var(--degradado-primario);
+  --box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+  margin: 0;
 }

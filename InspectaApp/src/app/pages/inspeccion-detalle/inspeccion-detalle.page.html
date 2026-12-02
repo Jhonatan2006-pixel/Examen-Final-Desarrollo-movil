@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/inspecciones" text=""></ion-back-button>
@@ -16,85 +16,122 @@
 
 <ion-content>
   @if (inspeccion(); as insp) {
-    <div class="banner" [class.no-conforme]="insp.estado === 'NO_CONFORME'">
-      <span class="codigo">{{ insp.codigo }}</span>
-      <h2>{{ insp.sitio }}</h2>
-      <div>
-        <ion-chip [color]="insp.estado === 'CONFORME' ? 'success' : 'danger'">
-          <ion-icon [name]="insp.estado === 'CONFORME' ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
-          <ion-label>{{ etiquetaEstado[insp.estado] }}</ion-label>
-        </ion-chip>
-        @if (insp.severidad) {
-          <ion-chip [color]="colorSeveridad[insp.severidad]">
-            <ion-label>Severidad {{ etiquetaSeveridad[insp.severidad] }}</ion-label>
+    <!-- Portada con la primera fotografía -->
+    <div class="portada" [class.no-conforme]="insp.estado === 'NO_CONFORME'">
+      @if (insp.fotos.length) {
+        <img [src]="insp.fotos[0].url" alt="Portada" />
+      }
+      <div class="portada-texto">
+        <span class="codigo">{{ insp.codigo }}</span>
+        <h1>{{ insp.sitio }}</h1>
+        <div class="chips">
+          <ion-chip [color]="insp.estado === 'CONFORME' ? 'success' : 'danger'">
+            <ion-icon [name]="insp.estado === 'CONFORME' ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
+            <ion-label>{{ etiquetaEstado[insp.estado] }}</ion-label>
           </ion-chip>
-        }
+          @if (insp.severidad) {
+            <ion-chip [color]="colorSeveridad[insp.severidad]">
+              <ion-icon name="warning-outline"></ion-icon>
+              <ion-label>Severidad {{ etiquetaSeveridad[insp.severidad] }}</ion-label>
+            </ion-chip>
+          }
+        </div>
       </div>
     </div>
 
-    <ion-list lines="full">
-      <ion-list-header><ion-label>Información registrada</ion-label></ion-list-header>
-      <ion-item>
-        <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
-        <ion-label><p>Código</p><h3>{{ insp.codigo }}</h3></ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="map-outline" slot="start" color="primary"></ion-icon>
-        <ion-label><p>Sitio o equipo</p><h3>{{ insp.sitio }}</h3></ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon [name]="insp.tipo.icono" slot="start" color="primary"></ion-icon>
-        <ion-label><p>Tipo de inspección</p><h3>{{ insp.tipo.nombre }}</h3></ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
-        <ion-label><p>Fecha de inspección</p><h3>{{ insp.fecha | date: 'fullDate' }}</h3></ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="shield-checkmark-outline" slot="start" color="primary"></ion-icon>
-        <ion-label><p>Estado</p><h3>{{ etiquetaEstado[insp.estado] }}</h3></ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="warning-outline" slot="start" color="primary"></ion-icon>
-        <ion-label>
-          <p>Severidad</p>
-          <h3>{{ insp.severidad ? etiquetaSeveridad[insp.severidad] : 'No aplica (Conforme)' }}</h3>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
-        <ion-label class="ion-text-wrap">
-          <p>Observaciones</p>
-          <h3>{{ insp.observaciones || 'Sin observaciones' }}</h3>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-icon name="time-outline" slot="start" color="primary"></ion-icon>
-        <ion-label>
-          <p>Seguimiento</p>
-          <h3>
-            @if (insp.requiere_seguimiento && insp.fecha_seguimiento) {
-              Requiere seguimiento el {{ insp.fecha_seguimiento | date: 'dd/MM/yyyy' }}
-            } @else {
-              No requiere seguimiento
-            }
-          </h3>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+    <!-- Datos clave -->
+    <div class="datos-clave">
+      <div class="dato">
+        <ion-icon [name]="insp.tipo.icono"></ion-icon>
+        <span class="etiqueta">Tipo</span>
+        <span class="valor">{{ insp.tipo.nombre }}</span>
+      </div>
+      <div class="dato">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span class="etiqueta">Fecha</span>
+        <span class="valor">{{ insp.fecha | date: 'dd MMM yyyy' }}</span>
+      </div>
+      <div class="dato">
+        <ion-icon name="images-outline"></ion-icon>
+        <span class="etiqueta">Fotos</span>
+        <span class="valor">{{ insp.fotos.length }}</span>
+      </div>
+    </div>
 
-    <ion-list-header><ion-label>Evidencia fotográfica ({{ insp.fotos.length }})</ion-label></ion-list-header>
-    <ion-grid class="galeria">
-      <ion-row>
-        @for (foto of insp.fotos; track foto.id) {
-          <ion-col size="4">
-            <button type="button" class="miniatura" (click)="ampliar(foto)" [attr.aria-label]="'Ampliar foto ' + foto.orden">
-              <img [src]="foto.url" [alt]="'Evidencia ' + foto.orden" loading="lazy" />
-            </button>
-          </ion-col>
-        }
-      </ion-row>
-    </ion-grid>
+    <section class="seccion">
+      <div class="seccion-titulo"><ion-icon name="document-text-outline"></ion-icon> Información registrada</div>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
+          <ion-label><p>Código</p><h3>{{ insp.codigo }}</h3></ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="map-outline" slot="start" color="primary"></ion-icon>
+          <ion-label><p>Sitio o equipo</p><h3>{{ insp.sitio }}</h3></ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon [name]="insp.tipo.icono" slot="start" color="primary"></ion-icon>
+          <ion-label><p>Tipo de inspección</p><h3>{{ insp.tipo.nombre }}</h3></ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+          <ion-label><p>Fecha de inspección</p><h3>{{ insp.fecha | date: 'fullDate' }}</h3></ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="shield-checkmark-outline" slot="start" color="primary"></ion-icon>
+          <ion-label><p>Estado</p><h3>{{ etiquetaEstado[insp.estado] }}</h3></ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="warning-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <p>Severidad</p>
+            <h3>{{ insp.severidad ? etiquetaSeveridad[insp.severidad] : 'No aplica (Conforme)' }}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-icon name="time-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <p>Seguimiento</p>
+            <h3>
+              @if (insp.requiere_seguimiento && insp.fecha_seguimiento) {
+                Requiere seguimiento el {{ insp.fecha_seguimiento | date: 'dd/MM/yyyy' }}
+              } @else {
+                No requiere seguimiento
+              }
+            </h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            <p>Observaciones</p>
+            <h3 class="observaciones">{{ insp.observaciones || 'Sin observaciones' }}</h3>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </section>
+
+    <section class="seccion">
+      <div class="seccion-titulo"><ion-icon name="camera-outline"></ion-icon> Evidencia fotográfica ({{ insp.fotos.length }})</div>
+      <p class="ayuda">Toque una fotografía para verla ampliada.</p>
+      <ion-grid class="galeria">
+        <ion-row>
+          @for (foto of insp.fotos; track foto.id) {
+            <ion-col size="4">
+              <button
+                type="button"
+                class="miniatura"
+                (click)="ampliar(foto)"
+                [attr.aria-label]="'Ampliar foto ' + foto.orden"
+              >
+                <img [src]="foto.url" [alt]="'Evidencia ' + foto.orden" loading="lazy" />
+                <span class="numero">{{ foto.orden }}</span>
+              </button>
+            </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+    </section>
 
     <div class="ion-padding">
       <ion-button expand="block" color="danger" fill="outline" (click)="eliminar()">
@@ -104,7 +141,7 @@
     </div>
   } @else {
     <div class="ion-padding">
-      <ion-skeleton-text [animated]="true" style="height: 120px; border-radius: 12px"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="height: 200px; border-radius: 18px"></ion-skeleton-text>
       <ion-skeleton-text [animated]="true" style="width: 70%; margin-top: 16px"></ion-skeleton-text>
       <ion-skeleton-text [animated]="true" style="width: 50%"></ion-skeleton-text>
     </div>
@@ -113,7 +150,7 @@
   <!-- Fotografía ampliada en ion-modal -->
   <ion-modal [isOpen]="fotoAmpliada() !== null" (didDismiss)="cerrarFoto()" class="modal-foto">
     <ng-template>
-      <ion-header>
+      <ion-header class="ion-no-border">
         <ion-toolbar>
           <ion-title>Evidencia {{ fotoAmpliada()?.orden }}</ion-title>
           <ion-buttons slot="end">

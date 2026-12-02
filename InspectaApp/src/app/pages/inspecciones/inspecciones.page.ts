@@ -6,9 +6,6 @@ import {
   IonButton,
   IonButtons,
   IonCard,
-  IonCardContent,
-  IonCardSubtitle,
-  IonCardTitle,
   IonChip,
   IonContent,
   IonFab,
@@ -22,7 +19,6 @@ import {
   IonSegment,
   IonSegmentButton,
   IonSkeletonText,
-  IonThumbnail,
   IonTitle,
   IonToolbar,
   RefresherCustomEvent,
@@ -64,11 +60,7 @@ type FiltroEstado = 'TODAS' | Estado;
     IonRefresher,
     IonRefresherContent,
     IonCard,
-    IonCardTitle,
-    IonCardSubtitle,
-    IonCardContent,
     IonChip,
-    IonThumbnail,
     IonSkeletonText,
     IonFab,
     IonFabButton,
@@ -82,8 +74,20 @@ export class InspeccionesPage implements ViewWillEnter {
 
   readonly carne = environment.carne;
   readonly nombreInspector = this.auth.nombreInspector;
+  readonly iniciales = this.auth.iniciales;
 
   readonly inspecciones = signal<Inspeccion[]>([]);
+  /** Todas las inspecciones (sin filtro) para el resumen superior. */
+  private readonly todas = signal<Inspeccion[]>([]);
+  readonly resumen = computed(() => {
+    const lista = this.todas();
+    return {
+      total: lista.length,
+      conformes: lista.filter((i) => i.estado === 'CONFORME').length,
+      noConformes: lista.filter((i) => i.estado === 'NO_CONFORME').length,
+      criticas: lista.filter((i) => i.severidad === 'CRITICA').length,
+    };
+  });
   readonly cargando = signal(true);
   readonly filtroEstado = signal<FiltroEstado>('TODAS');
   readonly busqueda = signal('');
@@ -112,8 +116,18 @@ export class InspeccionesPage implements ViewWillEnter {
     this.cargando.set(true);
     try {
       const filtro = this.filtroEstado();
-      const datos = await firstValueFrom(this.servicio.listar(filtro === 'TODAS' ? null : filtro));
-      this.inspecciones.set(datos);
+      if (filtro === 'TODAS') {
+        const datos = await firstValueFrom(this.servicio.listar(null));
+        this.inspecciones.set(datos);
+        this.todas.set(datos);
+      } else {
+        const [datos, todas] = await Promise.all([
+          firstValueFrom(this.servicio.listar(filtro)),
+          firstValueFrom(this.servicio.listar(null)),
+        ]);
+        this.inspecciones.set(datos);
+        this.todas.set(todas);
+      }
     } catch (error) {
       await this.ui.toast(this.ui.mensajeDeError(error, 'No se pudieron cargar las inspecciones.'), 'error');
     } finally {

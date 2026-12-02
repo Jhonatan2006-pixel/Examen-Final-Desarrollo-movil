@@ -1,6 +1,7 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <!-- Identidad visual: nombre del inspector autenticado y últimos 4 dígitos del carné -->
-  <ion-toolbar>
+  <ion-toolbar class="barra-principal">
+    <div slot="start" class="avatar ion-margin-start">{{ iniciales() }}</div>
     <ion-title>
       {{ nombreInspector() }}
       <span class="toolbar-subtitulo">Inspector · Carné {{ carne }}</span>
@@ -39,52 +40,81 @@
     <ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="crescent"></ion-refresher-content>
   </ion-refresher>
 
+  <!-- Resumen -->
+  <div class="resumen">
+    <div class="dato">
+      <span class="numero">{{ resumen().total }}</span>
+      <span class="etiqueta">Total</span>
+    </div>
+    <div class="dato verde">
+      <span class="numero">{{ resumen().conformes }}</span>
+      <span class="etiqueta">Conformes</span>
+    </div>
+    <div class="dato rojo">
+      <span class="numero">{{ resumen().noConformes }}</span>
+      <span class="etiqueta">No conformes</span>
+    </div>
+    <div class="dato ambar">
+      <span class="numero">{{ resumen().criticas }}</span>
+      <span class="etiqueta">Críticas</span>
+    </div>
+  </div>
+
   @if (cargando() && inspecciones().length === 0) {
     <!-- Indicador de carga -->
     @for (s of esqueletos; track s) {
-      <ion-card>
-        <ion-card-content class="fila">
-          <ion-thumbnail><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+      <ion-card class="tarjeta">
+        <div class="fila">
+          <div class="miniatura"><ion-skeleton-text [animated]="true"></ion-skeleton-text></div>
           <div class="info">
             <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
-            <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 85%; height: 18px"></ion-skeleton-text>
             <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
           </div>
-        </ion-card-content>
+        </div>
       </ion-card>
     }
   } @else if (filtradas().length === 0) {
     <!-- Estado vacío -->
     <div class="estado-vacio">
-      <ion-icon name="clipboard-outline"></ion-icon>
+      <div class="icono-vacio">
+        <ion-icon [name]="inspecciones().length === 0 ? 'clipboard-outline' : 'search-outline'"></ion-icon>
+      </div>
       @if (inspecciones().length === 0 && filtroEstado() === 'TODAS') {
         <h3>Aún no hay inspecciones</h3>
-        <p>Toque el botón <strong>+</strong> para registrar su primera inspección.</p>
+        <p>Toque el botón <strong>+</strong> para registrar su primera inspección con evidencia fotográfica.</p>
       } @else {
         <h3>Sin resultados</h3>
         <p>No hay inspecciones que coincidan con el filtro o la búsqueda.</p>
       }
     </div>
   } @else {
+    <p class="contador">{{ filtradas().length }} {{ filtradas().length === 1 ? 'inspección' : 'inspecciones' }}</p>
     @for (insp of filtradas(); track insp.id) {
-      <ion-card button [routerLink]="['/inspecciones', insp.id]">
-        <ion-card-content class="fila">
-          <ion-thumbnail>
+      <ion-card
+        button
+        class="tarjeta"
+        [class.no-conforme]="insp.estado === 'NO_CONFORME'"
+        [routerLink]="['/inspecciones', insp.id]"
+      >
+        <div class="fila">
+          <div class="miniatura">
             @if (insp.portada_url) {
               <img [src]="insp.portada_url" [alt]="'Foto de ' + insp.sitio" loading="lazy" />
+              @if (insp.total_fotos > 1) {
+                <span class="contador-fotos"><ion-icon name="images-outline"></ion-icon>{{ insp.total_fotos }}</span>
+              }
             } @else {
-              <div class="sin-foto"><ion-icon name="image-outline"></ion-icon></div>
+              <ion-icon name="image-outline"></ion-icon>
             }
-          </ion-thumbnail>
+          </div>
           <div class="info">
-            <ion-card-subtitle>{{ insp.codigo }}</ion-card-subtitle>
-            <ion-card-title>{{ insp.sitio }}</ion-card-title>
-            <p class="meta">
-              <ion-icon [name]="insp.tipo.icono"></ion-icon> {{ insp.tipo.nombre }}
-            </p>
-            <p class="meta">
-              <ion-icon name="calendar-outline"></ion-icon> {{ insp.fecha | date: 'dd MMM yyyy' }}
-            </p>
+            <div class="cabecera">
+              <span class="codigo">{{ insp.codigo }}</span>
+              <span class="fecha"><ion-icon name="calendar-outline"></ion-icon>{{ insp.fecha | date: 'dd MMM yyyy' }}</span>
+            </div>
+            <h2>{{ insp.sitio }}</h2>
+            <p class="tipo"><ion-icon [name]="insp.tipo.icono"></ion-icon>{{ insp.tipo.nombre }}</p>
             <div class="chips">
               <ion-chip [color]="insp.estado === 'CONFORME' ? 'success' : 'danger'">
                 <ion-icon [name]="insp.estado === 'CONFORME' ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
@@ -92,12 +122,14 @@
               </ion-chip>
               @if (insp.severidad) {
                 <ion-chip [color]="colorSeveridad[insp.severidad]" [outline]="true">
+                  <ion-icon name="warning-outline"></ion-icon>
                   <ion-label>{{ etiquetaSeveridad[insp.severidad] }}</ion-label>
                 </ion-chip>
               }
             </div>
           </div>
-        </ion-card-content>
+          <ion-icon class="flecha" name="chevron-forward"></ion-icon>
+        </div>
       </ion-card>
     }
   }

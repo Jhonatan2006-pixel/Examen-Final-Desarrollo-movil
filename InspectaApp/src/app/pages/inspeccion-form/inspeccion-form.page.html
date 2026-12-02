@@ -1,90 +1,105 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/inspecciones" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Nueva inspección</ion-title>
+    <ion-title>
+      Nueva inspección
+      <span class="toolbar-subtitulo">Complete los datos y adjunte evidencia</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-    <ion-list lines="full">
-      <ion-list-header><ion-label>Datos generales</ion-label></ion-list-header>
+    <!-- ============ Datos generales ============ -->
+    <section class="seccion">
+      <div class="seccion-titulo"><ion-icon name="document-text-outline"></ion-icon> Datos generales</div>
+      <ion-list lines="full">
+        <!-- Nombre del sitio o equipo -->
+        <ion-item>
+          <ion-icon name="map-outline" slot="start" color="primary"></ion-icon>
+          <ion-input
+            label="Nombre del sitio o equipo"
+            labelPlacement="stacked"
+            formControlName="sitio"
+            placeholder="Ej. Extintor pasillo A, bodega 2"
+            [counter]="true"
+            maxlength="60"
+          ></ion-input>
+        </ion-item>
+        @if (mostrarError('sitio')) {
+          <div class="mensaje-error">
+            <ion-icon name="alert-circle"></ion-icon>
+            @if (form.controls.sitio.hasError('required')) {
+              El nombre del sitio es obligatorio.
+            } @else if (form.controls.sitio.hasError('minlength')) {
+              Debe tener al menos 5 caracteres.
+            } @else if (form.controls.sitio.hasError('maxlength')) {
+              No puede superar 60 caracteres.
+            }
+          </div>
+        }
 
-      <!-- Nombre del sitio o equipo -->
-      <ion-item>
-        <ion-input
-          label="Nombre del sitio o equipo"
-          labelPlacement="stacked"
-          formControlName="sitio"
-          placeholder="Ej. Extintor pasillo A, bodega 2"
-          [counter]="true"
-          maxlength="60"
-        ></ion-input>
-      </ion-item>
-      @if (mostrarError('sitio')) {
-        <div class="mensaje-error">
-          <ion-icon name="alert-circle"></ion-icon>
-          @if (form.controls.sitio.hasError('required')) {
-            El nombre del sitio es obligatorio.
-          } @else if (form.controls.sitio.hasError('minlength')) {
-            Debe tener al menos 5 caracteres.
-          } @else if (form.controls.sitio.hasError('maxlength')) {
-            No puede superar 60 caracteres.
-          }
-        </div>
-      }
+        <!-- Tipo de inspección (catálogo desde el backend) -->
+        <ion-item>
+          <ion-icon name="clipboard-outline" slot="start" color="primary"></ion-icon>
+          <ion-select
+            label="Tipo de inspección"
+            labelPlacement="stacked"
+            formControlName="tipoId"
+            interface="action-sheet"
+            cancelText="Cancelar"
+            [placeholder]="cargandoTipos() ? 'Cargando...' : 'Seleccione un tipo'"
+          >
+            @for (tipo of tipos(); track tipo.id) {
+              <ion-select-option [value]="tipo.id">{{ tipo.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        @if (mostrarError('tipoId')) {
+          <div class="mensaje-error"><ion-icon name="alert-circle"></ion-icon> Seleccione el tipo de inspección.</div>
+        }
 
-      <!-- Tipo de inspección (catálogo desde el backend) -->
-      <ion-item>
-        <ion-select
-          label="Tipo de inspección"
-          labelPlacement="stacked"
-          formControlName="tipoId"
-          interface="action-sheet"
-          cancelText="Cancelar"
-          [placeholder]="cargandoTipos() ? 'Cargando...' : 'Seleccione un tipo'"
-        >
-          @for (tipo of tipos(); track tipo.id) {
-            <ion-select-option [value]="tipo.id">{{ tipo.nombre }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-      @if (mostrarError('tipoId')) {
-        <div class="mensaje-error"><ion-icon name="alert-circle"></ion-icon> Seleccione el tipo de inspección.</div>
-      }
+        <!-- Fecha de inspección -->
+        <ion-item lines="none">
+          <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>Fecha de inspección</ion-label>
+          <ion-datetime-button datetime="dtFecha" slot="end"></ion-datetime-button>
+        </ion-item>
+        @if (mostrarError('fecha')) {
+          <div class="mensaje-error">
+            <ion-icon name="alert-circle"></ion-icon>
+            @if (form.controls.fecha.hasError('required')) {
+              La fecha de inspección es obligatoria.
+            } @else if (form.controls.fecha.hasError('fechaFutura')) {
+              La fecha de inspección no puede ser una fecha futura.
+            }
+          </div>
+        }
+      </ion-list>
+    </section>
 
-      <!-- Fecha de inspección -->
-      <ion-item>
-        <ion-label>Fecha de inspección</ion-label>
-        <ion-datetime-button datetime="dtFecha" slot="end"></ion-datetime-button>
-      </ion-item>
-      @if (mostrarError('fecha')) {
-        <div class="mensaje-error">
-          <ion-icon name="alert-circle"></ion-icon>
-          @if (form.controls.fecha.hasError('required')) {
-            La fecha de inspección es obligatoria.
-          } @else if (form.controls.fecha.hasError('fechaFutura')) {
-            La fecha de inspección no puede ser una fecha futura.
-          }
-        </div>
-      }
-    </ion-list>
-
-    <ion-list lines="full">
-      <ion-list-header><ion-label>Resultado</ion-label></ion-list-header>
+    <!-- ============ Resultado ============ -->
+    <section class="seccion">
+      <div class="seccion-titulo"><ion-icon name="shield-checkmark-outline"></ion-icon> Resultado de la inspección</div>
 
       <!-- Estado -->
-      <ion-radio-group formControlName="estado">
-        <ion-item>
+      <ion-radio-group formControlName="estado" class="opciones-estado">
+        <ion-item lines="none" class="opcion conforme" [class.seleccionada]="estado() === 'CONFORME'">
           <ion-radio value="CONFORME" justify="space-between">
-            <ion-icon name="checkmark-circle" color="success"></ion-icon> Conforme
+            <span class="opcion-texto">
+              <ion-icon name="checkmark-circle"></ion-icon>
+              <span><strong>Conforme</strong><small>Cumple con la norma</small></span>
+            </span>
           </ion-radio>
         </ion-item>
-        <ion-item>
+        <ion-item lines="none" class="opcion no-conforme" [class.seleccionada]="estado() === 'NO_CONFORME'">
           <ion-radio value="NO_CONFORME" justify="space-between">
-            <ion-icon name="alert-circle" color="danger"></ion-icon> No conforme
+            <span class="opcion-texto">
+              <ion-icon name="alert-circle"></ion-icon>
+              <span><strong>No conforme</strong><small>Se encontraron hallazgos</small></span>
+            </span>
           </ion-radio>
         </ion-item>
       </ion-radio-group>
@@ -92,86 +107,100 @@
         <div class="mensaje-error"><ion-icon name="alert-circle"></ion-icon> Seleccione el estado de la inspección.</div>
       }
 
-      <!-- Severidad: solo visible y obligatoria si es No conforme -->
-      @if (estado() === 'NO_CONFORME') {
-        <ion-item>
-          <ion-select
-            label="Severidad"
-            labelPlacement="stacked"
-            formControlName="severidad"
-            interface="popover"
-            placeholder="Seleccione la severidad"
-          >
-            <ion-select-option value="BAJA">Baja</ion-select-option>
-            <ion-select-option value="MEDIA">Media</ion-select-option>
-            <ion-select-option value="ALTA">Alta</ion-select-option>
-            <ion-select-option value="CRITICA">Crítica</ion-select-option>
-          </ion-select>
-        </ion-item>
-        @if (mostrarError('severidad')) {
-          <div class="mensaje-error">
-            <ion-icon name="alert-circle"></ion-icon> La severidad es obligatoria para una inspección No conforme.
-          </div>
-        }
-      }
-
-      <!-- Observaciones -->
-      <ion-item>
-        <ion-textarea
-          [label]="estado() === 'NO_CONFORME' ? 'Observaciones (obligatorio)' : 'Observaciones (opcional)'"
-          labelPlacement="stacked"
-          formControlName="observaciones"
-          [autoGrow]="true"
-          [counter]="true"
-          maxlength="500"
-          placeholder="Describa los hallazgos de la inspección"
-        ></ion-textarea>
-      </ion-item>
-      @if (mostrarError('observaciones')) {
-        <div class="mensaje-error">
-          <ion-icon name="alert-circle"></ion-icon>
-          @if (form.controls.observaciones.hasError('required')) {
-            Las observaciones son obligatorias si el estado es No conforme.
-          } @else if (form.controls.observaciones.hasError('minlength')) {
-            Escriba al menos 20 caracteres
-            ({{ form.controls.observaciones.value.length }}/20).
-          } @else if (form.controls.observaciones.hasError('maxlength')) {
-            Máximo 500 caracteres.
+      <ion-list lines="full">
+        <!-- Severidad: solo visible y obligatoria si es No conforme -->
+        @if (estado() === 'NO_CONFORME') {
+          <ion-item>
+            <ion-icon name="warning-outline" slot="start" color="danger"></ion-icon>
+            <ion-select
+              label="Severidad"
+              labelPlacement="stacked"
+              formControlName="severidad"
+              interface="popover"
+              placeholder="Seleccione la severidad"
+            >
+              <ion-select-option value="BAJA">Baja</ion-select-option>
+              <ion-select-option value="MEDIA">Media</ion-select-option>
+              <ion-select-option value="ALTA">Alta</ion-select-option>
+              <ion-select-option value="CRITICA">Crítica</ion-select-option>
+            </ion-select>
+          </ion-item>
+          @if (mostrarError('severidad')) {
+            <div class="mensaje-error">
+              <ion-icon name="alert-circle"></ion-icon> La severidad es obligatoria para una inspección No conforme.
+            </div>
           }
-        </div>
-      }
-
-      <!-- Seguimiento -->
-      <ion-item>
-        <ion-toggle formControlName="requiereSeguimiento" justify="space-between">Requiere seguimiento</ion-toggle>
-      </ion-item>
-      @if (requiereSeguimiento()) {
-        <ion-item>
-          <ion-label>Fecha de seguimiento</ion-label>
-          <ion-datetime-button datetime="dtSeguimiento" slot="end"></ion-datetime-button>
-        </ion-item>
-        @if (mostrarError('fechaSeguimiento')) {
-          <div class="mensaje-error"><ion-icon name="alert-circle"></ion-icon> Indique la fecha de seguimiento.</div>
         }
-        @if (mostrarErrorSeguimiento()) {
+
+        <!-- Observaciones -->
+        <ion-item lines="none">
+          <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
+          <ion-textarea
+            [label]="estado() === 'NO_CONFORME' ? 'Observaciones (obligatorio)' : 'Observaciones (opcional)'"
+            labelPlacement="stacked"
+            formControlName="observaciones"
+            [autoGrow]="true"
+            [counter]="true"
+            maxlength="500"
+            placeholder="Describa los hallazgos de la inspección"
+          ></ion-textarea>
+        </ion-item>
+        @if (mostrarError('observaciones')) {
           <div class="mensaje-error">
-            <ion-icon name="alert-circle"></ion-icon> La fecha de seguimiento debe ser posterior a la fecha de
-            inspección.
+            <ion-icon name="alert-circle"></ion-icon>
+            @if (form.controls.observaciones.hasError('required')) {
+              Las observaciones son obligatorias si el estado es No conforme.
+            } @else if (form.controls.observaciones.hasError('minlength')) {
+              Escriba al menos 20 caracteres ({{ form.controls.observaciones.value.length }}/20).
+            } @else if (form.controls.observaciones.hasError('maxlength')) {
+              Máximo 500 caracteres.
+            }
           </div>
         }
-      }
-    </ion-list>
+      </ion-list>
+    </section>
 
-    <!-- Evidencia fotográfica -->
-    <ion-list lines="none">
-      <ion-list-header>
-        <ion-label>Evidencia fotográfica ({{ fotos().length }}/{{ maxFotos }})</ion-label>
-      </ion-list-header>
-      <ion-note class="nota-fotos">
+    <!-- ============ Seguimiento ============ -->
+    <section class="seccion">
+      <div class="seccion-titulo"><ion-icon name="time-outline"></ion-icon> Seguimiento</div>
+      <ion-list lines="full">
+        <ion-item [lines]="requiereSeguimiento() ? 'full' : 'none'">
+          <ion-icon name="repeat-outline" slot="start" color="primary"></ion-icon>
+          <ion-toggle formControlName="requiereSeguimiento" justify="space-between">Requiere seguimiento</ion-toggle>
+        </ion-item>
+        @if (requiereSeguimiento()) {
+          <ion-item lines="none">
+            <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>Fecha de seguimiento</ion-label>
+            <ion-datetime-button datetime="dtSeguimiento" slot="end"></ion-datetime-button>
+          </ion-item>
+          @if (mostrarError('fechaSeguimiento')) {
+            <div class="mensaje-error"><ion-icon name="alert-circle"></ion-icon> Indique la fecha de seguimiento.</div>
+          }
+          @if (mostrarErrorSeguimiento()) {
+            <div class="mensaje-error">
+              <ion-icon name="alert-circle"></ion-icon> La fecha de seguimiento debe ser posterior a la fecha de
+              inspección.
+            </div>
+          }
+        }
+      </ion-list>
+    </section>
+
+    <!-- ============ Evidencia fotográfica ============ -->
+    <section class="seccion">
+      <div class="seccion-titulo">
+        <ion-icon name="camera-outline"></ion-icon> Evidencia fotográfica
+        <span class="contador-fotos" [class.completo]="fotos().length >= minFotos()">
+          {{ fotos().length }}/{{ maxFotos }}
+        </span>
+      </div>
+      <ion-note class="nota-fotos" [class.critica]="minFotos() === 2">
         @if (minFotos() === 2) {
-          <strong>Severidad Crítica:</strong> se requieren mínimo 2 y máximo {{ maxFotos }} fotografías.
+          <ion-icon name="warning-outline"></ion-icon>
+          <span><strong>Severidad Crítica:</strong> se requieren mínimo 2 y máximo {{ maxFotos }} fotografías.</span>
         } @else {
-          Adjunte entre 1 y {{ maxFotos }} fotografías tomadas con la cámara.
+          <span>Adjunte entre 1 y {{ maxFotos }} fotografías tomadas con la cámara.</span>
         }
       </ion-note>
 
@@ -192,7 +221,7 @@
         }
         @if (fotos().length < maxFotos) {
           <button type="button" class="preview agregar" (click)="tomarFoto()" [disabled]="capturando()">
-            <ion-icon name="camera-outline"></ion-icon>
+            <span class="circulo"><ion-icon name="camera"></ion-icon></span>
             <span>Tomar foto</span>
           </button>
         }
@@ -212,14 +241,9 @@
           }
         </div>
       }
-    </ion-list>
+    </section>
 
-    <div class="ion-padding">
-      <ion-button expand="block" type="submit" [disabled]="!formValido() || guardando()">
-        <ion-icon name="save-outline" slot="start"></ion-icon>
-        Guardar inspección
-      </ion-button>
-    </div>
+    <div class="espacio-final"></div>
 
     <!-- Calendarios (ion-datetime) mostrados en modales por ion-datetime-button -->
     <ion-modal [keepContentsMounted]="true">
@@ -250,3 +274,13 @@
     </ion-modal>
   </form>
 </ion-content>
+
+<!-- Botón Guardar fijo: deshabilitado mientras el formulario sea inválido -->
+<ion-footer class="ion-no-border pie-guardar">
+  <div class="contenedor-guardar">
+    <ion-button expand="block" class="boton-guardar" (click)="guardar()" [disabled]="!formValido() || guardando()">
+      <ion-icon name="save-outline" slot="start"></ion-icon>
+      Guardar inspección
+    </ion-button>
+  </div>
+</ion-footer>

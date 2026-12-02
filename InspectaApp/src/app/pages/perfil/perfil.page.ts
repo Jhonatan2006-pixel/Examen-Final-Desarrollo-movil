@@ -11,13 +11,12 @@ import {
   IonIcon,
   IonInput,
   IonItem,
-  IonLabel,
   IonList,
-  IonListHeader,
   IonTitle,
   IonToolbar,
   ViewWillEnter,
 } from '@ionic/angular';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { PerfilService } from '../../core/services/perfil.service';
 import { UiService } from '../../core/services/ui.service';
@@ -26,6 +25,7 @@ import { UiService } from '../../core/services/ui.service';
 @Component({
   selector: 'app-perfil',
   templateUrl: 'perfil.page.html',
+  styleUrls: ['perfil.page.scss'],
   imports: [
     FormsModule,
     IonHeader,
@@ -35,9 +35,7 @@ import { UiService } from '../../core/services/ui.service';
     IonBackButton,
     IonContent,
     IonList,
-    IonListHeader,
     IonItem,
-    IonLabel,
     IonInput,
     IonButton,
     IonIcon,
@@ -48,6 +46,9 @@ export class PerfilPage implements ViewWillEnter {
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiService);
   private readonly router = inject(Router);
+
+  readonly iniciales = this.auth.iniciales;
+  readonly carne = environment.carne;
 
   // Modelo del formulario (signals enlazados con [(ngModel)]).
   readonly correo = signal('');

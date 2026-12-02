@@ -22,6 +22,12 @@ export class AuthService {
   readonly token = this._token.asReadonly();
   readonly usuario = this._usuario.asReadonly();
   readonly nombreInspector = computed(() => this._usuario()?.nombre_completo ?? 'Inspector');
+  /** Iniciales para el avatar (máximo 2 letras). */
+  readonly iniciales = computed(() => {
+    const partes = this.nombreInspector().trim().split(/\s+/).filter(Boolean);
+    const letras = partes.length > 1 ? partes[0][0] + partes[1][0] : (partes[0] ?? 'I').slice(0, 2);
+    return letras.toUpperCase();
+  });
 
   /** Restaura la sesión guardada en el dispositivo (se ejecuta al iniciar la app). */
   async cargarSesion(): Promise<void> {

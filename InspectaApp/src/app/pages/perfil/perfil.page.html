@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/inspecciones" text=""></ion-back-button>
@@ -7,12 +7,24 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
+  <!-- Encabezado con avatar -->
+  <div class="encabezado-perfil">
+    <div class="avatar avatar-grande">{{ iniciales() }}</div>
+    <h2>{{ nombreCompleto() || 'Inspector' }}</h2>
+    <p>{{ cargo() || 'Inspector de campo' }}</p>
+    <div class="etiquetas">
+      <span><ion-icon name="shield-checkmark-outline"></ion-icon> Carné {{ carne }}</span>
+      @if (zonaAsignada()) {
+        <span><ion-icon name="map-outline"></ion-icon> {{ zonaAsignada() }}</span>
+      }
+    </div>
+  </div>
+
   <form #perfilForm="ngForm" (ngSubmit)="guardar(perfilForm)" novalidate>
-    <ion-list lines="full" inset="false">
-      <ion-list-header>
-        <ion-label>Datos del inspector</ion-label>
-      </ion-list-header>
+    <section class="seccion tarjeta-formulario">
+    <div class="seccion-titulo"><ion-icon name="person-outline"></ion-icon> Datos del inspector</div>
+    <ion-list lines="full">
 
       <ion-item>
         <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
@@ -117,20 +129,25 @@
         </div>
       }
     </ion-list>
+    </section>
 
-    <ion-button
-      expand="block"
-      type="submit"
-      class="ion-margin-top"
-      [disabled]="perfilForm.invalid || !cargado() || guardando()"
-    >
-      <ion-icon name="save-outline" slot="start"></ion-icon>
-      Guardar cambios
-    </ion-button>
+    <div class="acciones">
+      <ion-button
+        expand="block"
+        type="submit"
+        class="boton-guardar"
+        [disabled]="perfilForm.invalid || !cargado() || guardando()"
+      >
+        <ion-icon name="save-outline" slot="start"></ion-icon>
+        Guardar cambios
+      </ion-button>
+    </div>
   </form>
 
-  <ion-button expand="block" fill="outline" color="danger" class="ion-margin-top" (click)="cerrarSesion()">
-    <ion-icon name="log-out-outline" slot="start"></ion-icon>
-    Cerrar sesión
-  </ion-button>
+  <div class="acciones">
+    <ion-button expand="block" fill="outline" color="danger" (click)="cerrarSesion()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Cerrar sesión
+    </ion-button>
+  </div>
 </ion-content>
