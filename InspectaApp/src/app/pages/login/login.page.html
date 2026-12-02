@@ -1,0 +1,72 @@
+<ion-content class="ion-padding">
+  <div class="encabezado">
+    <div class="logo">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+    </div>
+    <h1>InspectaApp</h1>
+    <p>Inspecciones con evidencia fotográfica</p>
+  </div>
+
+  <form #loginForm="ngForm" (ngSubmit)="ingresar(loginForm)" novalidate>
+    <ion-list lines="full" class="tarjeta">
+      <ion-item>
+        <ion-icon name="mail-outline" slot="start" color="primary"></ion-icon>
+        <ion-input
+          label="Correo electrónico"
+          labelPlacement="floating"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          name="correo"
+          [(ngModel)]="correo"
+          #correoCtrl="ngModel"
+          required
+          email
+        ></ion-input>
+      </ion-item>
+      @if (correoCtrl.invalid && (correoCtrl.touched || correoCtrl.dirty)) {
+        <div class="mensaje-error">
+          <ion-icon name="alert-circle"></ion-icon>
+          @if (correoCtrl.errors?.['required']) {
+            El correo es obligatorio.
+          } @else if (correoCtrl.errors?.['email']) {
+            Ingrese un correo con formato válido (ej. nombre&#64;dominio.com).
+          }
+        </div>
+      }
+
+      <ion-item>
+        <ion-icon name="lock-closed-outline" slot="start" color="primary"></ion-icon>
+        <ion-input
+          label="Contraseña"
+          labelPlacement="floating"
+          type="password"
+          autocomplete="current-password"
+          name="password"
+          [(ngModel)]="password"
+          #passwordCtrl="ngModel"
+          required
+          minlength="6"
+        >
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+      </ion-item>
+      @if (passwordCtrl.invalid && (passwordCtrl.touched || passwordCtrl.dirty)) {
+        <div class="mensaje-error">
+          <ion-icon name="alert-circle"></ion-icon>
+          @if (passwordCtrl.errors?.['required']) {
+            La contraseña es obligatoria.
+          } @else if (passwordCtrl.errors?.['minlength']) {
+            La contraseña debe tener al menos 6 caracteres.
+          }
+        </div>
+      }
+    </ion-list>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="loginForm.invalid || enviando()">
+      Ingresar
+    </ion-button>
+  </form>
+
+  <ion-note class="pie">Carné {{ carne }} · Desarrollo de Aplicaciones Móviles</ion-note>
+</ion-content>
