@@ -8,7 +8,7 @@ Aplicación móvil híbrida (Ionic + Angular + Capacitor) para un inspector de c
 
 | Recurso | Valor |
 |---|---|
-| API en producción | `https://__API_URL__` |
+| API en producción | `https://184-197-188-199.sslip.io` (AWS EC2 us-east-1, IP elástica 184.197.188.199) |
 | Usuario de prueba | `inspector@gmail.com` / `inspector123` |
 | Segundo usuario (aislamiento) | `supervisor@gmail.com` / `supervisor123` |
 
