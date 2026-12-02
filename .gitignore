@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+
+# Backend: datos locales (BD y fotos) y secretos
+backend/data/
+backend/uploads/
+backend/.env
+
+# Llaves y artefactos de despliegue
+*.pem
+deploy/*.zip
+deploy/*.tar.gz
+
+# APK (se entrega en Moodle, no en el repositorio)
+*.apk
+*.aab
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
