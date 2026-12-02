@@ -1,0 +1,110 @@
+<ion-header>
+  <!-- Identidad visual: nombre del inspector autenticado y últimos 4 dígitos del carné -->
+  <ion-toolbar>
+    <ion-title>
+      {{ nombreInspector() }}
+      <span class="toolbar-subtitulo">Inspector · Carné {{ carne }}</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" aria-label="Perfil">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="barra-filtros">
+    <ion-searchbar
+      placeholder="Buscar por sitio o código"
+      [debounce]="250"
+      (ionInput)="buscar($event.detail.value)"
+    ></ion-searchbar>
+    <ion-segment [value]="filtroEstado()" (ionChange)="cambiarEstado($event.detail.value)">
+      <ion-segment-button value="TODAS">
+        <ion-label>Todas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="CONFORME">
+        <ion-label>Conformes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="NO_CONFORME">
+        <ion-label>No conformes</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($any($event))">
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  @if (cargando() && inspecciones().length === 0) {
+    <!-- Indicador de carga -->
+    @for (s of esqueletos; track s) {
+      <ion-card>
+        <ion-card-content class="fila">
+          <ion-thumbnail><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+          <div class="info">
+            <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  } @else if (filtradas().length === 0) {
+    <!-- Estado vacío -->
+    <div class="estado-vacio">
+      <ion-icon name="clipboard-outline"></ion-icon>
+      @if (inspecciones().length === 0 && filtroEstado() === 'TODAS') {
+        <h3>Aún no hay inspecciones</h3>
+        <p>Toque el botón <strong>+</strong> para registrar su primera inspección.</p>
+      } @else {
+        <h3>Sin resultados</h3>
+        <p>No hay inspecciones que coincidan con el filtro o la búsqueda.</p>
+      }
+    </div>
+  } @else {
+    @for (insp of filtradas(); track insp.id) {
+      <ion-card button [routerLink]="['/inspecciones', insp.id]">
+        <ion-card-content class="fila">
+          <ion-thumbnail>
+            @if (insp.portada_url) {
+              <img [src]="insp.portada_url" [alt]="'Foto de ' + insp.sitio" loading="lazy" />
+            } @else {
+              <div class="sin-foto"><ion-icon name="image-outline"></ion-icon></div>
+            }
+          </ion-thumbnail>
+          <div class="info">
+            <ion-card-subtitle>{{ insp.codigo }}</ion-card-subtitle>
+            <ion-card-title>{{ insp.sitio }}</ion-card-title>
+            <p class="meta">
+              <ion-icon [name]="insp.tipo.icono"></ion-icon> {{ insp.tipo.nombre }}
+            </p>
+            <p class="meta">
+              <ion-icon name="calendar-outline"></ion-icon> {{ insp.fecha | date: 'dd MMM yyyy' }}
+            </p>
+            <div class="chips">
+              <ion-chip [color]="insp.estado === 'CONFORME' ? 'success' : 'danger'">
+                <ion-icon [name]="insp.estado === 'CONFORME' ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
+                <ion-label>{{ etiquetaEstado[insp.estado] }}</ion-label>
+              </ion-chip>
+              @if (insp.severidad) {
+                <ion-chip [color]="colorSeveridad[insp.severidad]" [outline]="true">
+                  <ion-label>{{ etiquetaSeveridad[insp.severidad] }}</ion-label>
+                </ion-chip>
+              }
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/inspecciones/nueva" aria-label="Nueva inspección">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
