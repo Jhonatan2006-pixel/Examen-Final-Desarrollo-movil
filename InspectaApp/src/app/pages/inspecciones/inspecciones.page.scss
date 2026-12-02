@@ -1,5 +1,6 @@
 .barra-principal {
-  padding-top: 4px;
+  /* Respeta la barra de estado de Android (safe area) */
+  padding-top: calc(var(--ion-safe-area-top, 0px) + 4px);
 }
 
 .barra-filtros {
@@ -179,12 +180,14 @@ ion-content {
 
 .cabecera {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
 }
 
 .codigo {
+  white-space: nowrap;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.5px;
@@ -202,6 +205,10 @@ ion-content {
   font-size: 0.78rem;
   color: var(--ion-color-medium-shade);
   margin: 0;
+}
+
+.fecha {
+  white-space: nowrap;
 }
 
 .chips ion-chip {
