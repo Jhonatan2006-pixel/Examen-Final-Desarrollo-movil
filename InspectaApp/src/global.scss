@@ -34,4 +34,35 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Modo oscuro desactivado para mantener el color primario propio del tema. */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+/* ---------- Estilos compartidos de InspectaApp ---------- */
+
+.mensaje-error {
+  color: var(--ion-color-danger);
+  font-size: 0.8rem;
+  padding: 4px 16px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.estado-vacio {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 64px;
+    color: var(--ion-color-primary);
+    opacity: 0.6;
+  }
+}
+
+.toolbar-subtitulo {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.9;
+}

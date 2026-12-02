@@ -1,5 +1,45 @@
 import { Component } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  add,
+  alertCircle,
+  alertCircleOutline,
+  briefcaseOutline,
+  calendarOutline,
+  callOutline,
+  camera,
+  cameraOutline,
+  checkmarkCircle,
+  checkmarkCircleOutline,
+  chevronForward,
+  clipboardOutline,
+  close,
+  closeCircle,
+  cogOutline,
+  cubeOutline,
+  documentTextOutline,
+  exitOutline,
+  eyeOffOutline,
+  eyeOutline,
+  flameOutline,
+  flashOutline,
+  imageOutline,
+  imagesOutline,
+  lockClosedOutline,
+  logOutOutline,
+  mailOutline,
+  mapOutline,
+  personCircleOutline,
+  personOutline,
+  repeatOutline,
+  saveOutline,
+  searchOutline,
+  shieldCheckmarkOutline,
+  timeOutline,
+  trashOutline,
+  warningOutline,
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +47,46 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
   imports: [IonApp, IonRouterOutlet],
 })
 export class AppComponent {
-  constructor() {}
+  constructor() {
+    // Íconos usados en la app (incluye los íconos de los tipos de inspección del backend).
+    addIcons({
+      add,
+      alertCircle,
+      alertCircleOutline,
+      briefcaseOutline,
+      calendarOutline,
+      callOutline,
+      camera,
+      cameraOutline,
+      checkmarkCircle,
+      checkmarkCircleOutline,
+      chevronForward,
+      clipboardOutline,
+      close,
+      closeCircle,
+      cogOutline,
+      cubeOutline,
+      documentTextOutline,
+      exitOutline,
+      eyeOffOutline,
+      eyeOutline,
+      flameOutline,
+      flashOutline,
+      imageOutline,
+      imagesOutline,
+      lockClosedOutline,
+      logOutOutline,
+      mailOutline,
+      mapOutline,
+      personCircleOutline,
+      personOutline,
+      repeatOutline,
+      saveOutline,
+      searchOutline,
+      shieldCheckmarkOutline,
+      timeOutline,
+      trashOutline,
+      warningOutline,
+    });
+  }
 }
