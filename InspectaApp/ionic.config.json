@@ -1,0 +1,7 @@
+{
+  "name": "InspectaApp",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
